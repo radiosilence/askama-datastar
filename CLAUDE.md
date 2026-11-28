@@ -63,7 +63,7 @@ shows.
 
 ## Releasing
 
-`just release patch|minor|major` (or an exact `X.Y.Z`) branches from main, bumps `Cargo.toml`, `Cargo.lock` and the README's dependency line, turns the unreleased fragments into the version and opens the release PR; `gh workflow run release.yml` does the same from CI, with the `RELEASE_TOKEN` secret. Merging it is the release: CI publishes the crate with the `CARGO_REGISTRY_TOKEN` secret, then the GitHub release with the changelog section as notes. A push releases only when it changes the version; `gh workflow run ci-cd.yml` on main retries a release that failed part way. Main carries 0.0.0 until the first release, and 0.0.0 is never published.
+`just release patch|minor|major` (or an exact `X.Y.Z`) branches from main, bumps `Cargo.toml`, `Cargo.lock` and the README's dependency line, turns the unreleased fragments into the version and opens the release PR; `gh workflow run release.yml` does the same from CI, with the `RELEASE_TOKEN` secret. Merging it is the release: CI publishes the crate through crates.io's trusted publishing (OIDC, no stored token), then the GitHub release with the changelog section as notes. A push releases only when it changes the version; `gh workflow run ci-cd.yml` on main retries a release that failed part way. Main carries 0.0.0 until the first release, and 0.0.0 is never published.
 
 A new Datastar release: `just datastar X.Y.Z` writes `assets/datastar.js` and `script::VERSION`; add a changelog fragment saying what the release changes for pages, then release.
 
