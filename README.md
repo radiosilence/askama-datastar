@@ -1,4 +1,4 @@
-# askama_datastar
+# askama-datastar
 
 [Askama](https://askama.rs) templates as [Datastar](https://data-star.dev) patches,
 for [axum](https://docs.rs/axum).
@@ -37,7 +37,7 @@ Some projects I've made for the askama/axum/datastar stack:
 
 ```toml
 [dependencies]
-askama_datastar = "0.3"
+askama-datastar = "0.3"
 ```
 
 `Html` implements `HtmlSafe` for the askama release this crate depends on. Under another
