@@ -4,7 +4,7 @@ The glue between Askama, Datastar and axum, published to crates.io as `askama_da
 rendered markup (`Html`) that pages embed and patches send, SSE answers and streams,
 Datastar's request header and signals, and Datastar's script, vendored. Datastar's own SDK
 (`datastar`) writes the events; this crate builds on it. radiosilence's servers with a web
-UI depend on it (koan, slsk-mcp, tubele-rs, mariastew, mcp-gateway, dither), and the kōan
+UI depend on it (koan, seanced, tubele-rs, mariastew, mcp-gateway, dither), and the kōan
 standard (koan's `STANDARD.md`, §8) says what they use it for.
 
 ## Git
