@@ -1,0 +1,1 @@
+- **Cargo dependencies updated.** `cargo update` moves 5 crate(s) to their newest releases: `http`, `pin-project-lite`, `rustc-hash`, `serde_html_form`, `sha2`.
