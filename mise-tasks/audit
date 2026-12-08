@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Check Cargo.lock against RustSec advisories, with deny.toml's ignores"
-set -euo pipefail
-cargo deny check advisories
