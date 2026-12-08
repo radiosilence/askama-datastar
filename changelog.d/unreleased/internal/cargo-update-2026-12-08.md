@@ -1,0 +1,1 @@
+- **Cargo dependencies updated.** `cargo update` moves 5 crate(s) to their newest releases: `block-buffer`, `hyper`, `memchr`, `serde_json`, `sync_wrapper`.
