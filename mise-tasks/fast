@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="The checks that take seconds: Cargo.lock agrees with Cargo.toml, and the format"
+set -euo pipefail
+cargo metadata --locked --format-version 1 > /dev/null
+cargo fmt --all -- --check

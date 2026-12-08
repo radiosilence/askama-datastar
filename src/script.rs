@@ -1,7 +1,7 @@
 //! Datastar's own script, vendored and pinned.
 //!
 //! `assets/datastar.js` is the `bundles/datastar.js` of the Datastar release
-//! [`VERSION`] names, byte for byte: `scripts/datastar.sh` writes it, and CI
+//! [`VERSION`] names, byte for byte: `mise-tasks/datastar` writes it, and CI
 //! downloads the release's copy again to check nothing else has. Serving it
 //! from the binary keeps a page's scripts on its own origin, as a CSP of
 //! `script-src 'self'` requires, and one pinned copy here moves every
@@ -58,7 +58,7 @@ mod tests {
         assert_eq!(
             first,
             format!("// Datastar v{VERSION}"),
-            "assets/datastar.js opens with {first:?}; run scripts/datastar.sh {VERSION}"
+            "assets/datastar.js opens with {first:?}; run mise-tasks/datastar {VERSION}"
         );
     }
 }

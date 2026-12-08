@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+#MISE description="What CI checks, short of the audit and the download that checks the vendored script"
+#
+# What CI checks, short of the audit and the download that checks the vendored
+# script: format, lint with warnings as errors, tests, docs, the changelog, the
+# workflows and the scripts.
+set -euo pipefail
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps
+mise-tasks/changelog/test
+mise-tasks/changelog/_default --lint
+actionlint
+shellcheck scripts/*.sh

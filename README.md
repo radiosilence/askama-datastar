@@ -424,7 +424,7 @@ needs `'unsafe-eval'` in its `script-src`. Because the script is served from the
 binary, nothing else is needed: `script-src 'self' 'unsafe-eval'`, which
 `Csp::datastar` gives.
 
-To move to a new Datastar release, run `just datastar X.Y.Z`, which writes the script
+To move to a new Datastar release, run `mise run datastar X.Y.Z`, which writes the script
 and `VERSION`, and add a changelog fragment saying what the release changes. CI
 downloads the release again and fails if the vendored copy is not exactly it.
 
@@ -493,13 +493,13 @@ cache keeps, the script itself, and signals read leniently for a view where the 
 ## Development
 
 ```sh
-just check   # format, lint, tests, docs, changelog, workflows
-just fmt
+mise run check   # format, lint, tests, docs, changelog, workflows
+mise run fmt
 ```
 
 Every change adds a changelog fragment under `changelog.d/unreleased/<section>/`.
 `CHANGELOG.md` is generated from them (see `changelog.d/README.md`) and never edited by
-hand. `just release patch|minor|major` opens the release pull request, and merging it
+hand. `mise run release patch|minor|major` opens the release pull request, and merging it
 publishes the crate and the GitHub release.
 
 `.github/workflows/ci-cd.yml` ends in `Checks`, the one status the ruleset requires.

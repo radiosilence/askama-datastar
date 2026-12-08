@@ -14,4 +14,4 @@ pre-commit:
 pre-push:
   commands:
     fast:
-      run: just fast
+      run: mise run fast

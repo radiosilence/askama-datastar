@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
+#MISE description="Vendor a Datastar release's script: `mise run datastar 1.0.6`"
+#USAGE arg "<version>"
 # Vendors Datastar's script: bundles/datastar.js at a release's tag, byte for
 # byte, into assets/datastar.js, and the release into src/script.rs's VERSION.
 # With --check, downloads the release VERSION names and fails unless
 # assets/datastar.js is exactly it, so the copy shipped is upstream's.
 #
-#   scripts/datastar.sh X.Y.Z
-#   scripts/datastar.sh --check
+#   mise-tasks/datastar X.Y.Z
+#   mise-tasks/datastar --check
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
@@ -24,7 +26,7 @@ case "${1:-}" in
   --check)
     fetch "$current"
     if ! cmp -s "$tmp" assets/datastar.js; then
-      echo "assets/datastar.js is not Datastar v$current's bundles/datastar.js: run scripts/datastar.sh $current" >&2
+      echo "assets/datastar.js is not Datastar v$current's bundles/datastar.js: run mise-tasks/datastar $current" >&2
       exit 1
     fi
     echo "assets/datastar.js is Datastar v$current's"
@@ -42,7 +44,7 @@ case "${1:-}" in
     echo "vendored Datastar v$version, replacing v$current; add a changelog fragment saying what the release changes"
     ;;
   *)
-    echo "usage: scripts/datastar.sh X.Y.Z | --check" >&2
+    echo "usage: mise-tasks/datastar X.Y.Z | --check" >&2
     exit 2
     ;;
 esac
