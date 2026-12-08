@@ -115,7 +115,7 @@ jobs:
             # What the advisory audit reads.
             touches '^Cargo\.(toml|lock)$|^deny\.toml$|^\.github/' || deps=false
             # The vendored script and what names its release.
-            touches '^assets/|^src/script\.rs$|^scripts/datastar\.sh$|^\.github/' || script=false
+            touches '^assets/|^src/script\.rs$|^mise-tasks/datastar$|^\.github/' || script=false
           fi
           {
             echo "rust=$rust"
@@ -238,9 +238,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: scripts/datastar.sh --check
+      - run: mise-tasks/datastar --check
 
-  # CHANGELOG.md is generated from changelog.d/ (scripts/changelog.py). A pull
+  # CHANGELOG.md is generated from changelog.d/ (mise-tasks/changelog/_default). A pull
   # request adds fragments without regenerating it, so only its fragments and
   # the released versions are checked; one that writes CHANGELOG.md, as a
   # release does, must write exactly what the fragments make. It runs on every
@@ -254,14 +254,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
-      - run: python3 -m unittest scripts/test_changelog.py
+      - run: mise-tasks/changelog/test
       - env:
           EVENT: ${{ github.event_name }}
         run: |
           if [ "$EVENT" = "pull_request" ] && git diff --name-only HEAD^1 HEAD | grep -qx CHANGELOG.md; then
-            python3 scripts/changelog.py --check
+            mise-tasks/changelog/_default --check
           else
-            python3 scripts/changelog.py --lint
+            mise-tasks/changelog/_default --lint
           fi
 
   # Always runs: the workflows and scripts are checked wherever the change is.
@@ -277,7 +277,7 @@ jobs:
         with:
           install_args: actionlint shellcheck
       - run: actionlint -color
-      - run: shellcheck scripts/*.sh
+      - run: shellcheck mise-tasks/datastar mise-tasks/release
 
   # The one status the ruleset requires. Skipped jobs are domains the change
   # does not touch and pass; anything failed or cancelled fails it.

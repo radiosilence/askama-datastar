@@ -1,4 +1,4 @@
-# `just audit` checks Cargo.lock against the RustSec advisory database. The CI job
+# `mise run audit` checks Cargo.lock against the RustSec advisory database. The CI job
 # reads this file on every run, scheduled ones included, so an ignore added here
 # applies to all of them; each one says why the advisory does not reach this crate.
 #
