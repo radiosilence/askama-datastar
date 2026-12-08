@@ -107,15 +107,19 @@ jobs:
             release=false
           fi
           touches() { printf '%s\n' "$files" | grep -E "$1" | grep -qvE '\.md$'; }
+          # A workflow change counts for every job on main, and on a pull request
+          # only for the workflow lint: a full run for every CI edit buys nothing
+          # main's own run does not catch.
+          github='|^\.github/'; [ "${{ github.event_name }}" != pull_request ] || github=
           if [ "$EVENT" = pull_request ] && [ "$release" != true ] && files=$(git diff --name-only "$BASE_SHA" HEAD); then
             echo "changes against the base:"
             printf '%s\n' "$files" | sed 's/^/  /'
             # Anything cargo compiles or packages, or that decides how.
-            touches '^LICENSE|^src/|^tests/|^examples/|^assets/|^Cargo\.(toml|lock)$|^\.cargo/|^rust-toolchain|^\.github/' || rust=false
+            touches '^LICENSE|^src/|^tests/|^examples/|^assets/|^Cargo\.(toml|lock)$|^\.cargo/|^rust-toolchain'"$github" || rust=false
             # What the advisory audit reads.
-            touches '^Cargo\.(toml|lock)$|^deny\.toml$|^\.github/' || deps=false
+            touches '^Cargo\.(toml|lock)$|^deny\.toml$'"$github" || deps=false
             # The vendored script and what names its release.
-            touches '^assets/|^src/script\.rs$|^mise-tasks/datastar$|^\.github/' || script=false
+            touches '^assets/|^src/script\.rs$|^mise-tasks/datastar$'"$github" || script=false
           fi
           {
             echo "rust=$rust"
