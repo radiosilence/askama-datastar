@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.3
+
+### Internal
+
+- **Releases publish to crates.io through trusted publishing.** The publish job exchanges its OIDC identity for a short-lived crates.io token, so no registry credential is stored in the repository.
+- **séanced's name.** The documentation names séanced, slsk-mcp's new name, and links its repository at radiosilence/seanced.
+- **Cargo dependencies updated.** `cargo update` moves 5 crate(s) to their newest releases: `http`, `pin-project-lite`, `rustc-hash`, `serde_html_form`, `sha2`.
+- **Cargo dependencies updated.** `cargo update` moves 5 crate(s) to their newest releases: `block-buffer`, `hyper`, `memchr`, `serde_json`, `sync_wrapper`.
+
 ## 0.3.2
 
 ### Added
