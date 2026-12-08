@@ -74,9 +74,9 @@ grep -q "^version = \"$version\"" Cargo.toml
 
 # The README's dependency line names the release a dependent should ask for.
 IFS=. read -r new_major new_minor _ <<<"$version"
-sed -i.bak "s/^askama_datastar = \"[^\"]*\"/askama_datastar = \"$new_major.$new_minor\"/" README.md
+sed -i.bak "s/^askama-datastar = \"[^\"]*\"/askama-datastar = \"$new_major.$new_minor\"/" README.md
 rm -f README.md.bak
-grep -q "^askama_datastar = \"$new_major.$new_minor\"" README.md
+grep -q "^askama-datastar = \"$new_major.$new_minor\"" README.md
 
 # Only the workspace's own entries change in Cargo.lock.
 cargo update --workspace
