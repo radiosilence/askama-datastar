@@ -1,0 +1,1 @@
+- **Release updates the README's dependency line.** `scripts/release.sh` matched the underscore crate name, which the README does not use.
