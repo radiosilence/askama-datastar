@@ -182,7 +182,7 @@ jobs:
     name: Package
     runs-on: ubuntu-latest
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
+    if: github.event_name != 'pull_request' && needs.changes.outputs.rust == 'true'
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -227,7 +227,7 @@ jobs:
   audit:
     name: Audit
     needs: changes
-    if: needs.changes.outputs.deps == 'true'
+    if: github.event_name != 'pull_request' && needs.changes.outputs.deps == 'true'
     uses: ./.github/workflows/audit.yml
 
   # assets/datastar.js against the release src/script.rs names, downloaded
