@@ -12,4 +12,4 @@ RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps
 mise-tasks/wasm
 mise run changelog --lint
 actionlint
-shellcheck scripts/*.sh
+shellcheck mise-tasks/*
