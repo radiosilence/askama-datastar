@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.4
+
+### Added
+
+- **Live streams run on Cloudflare Workers.** On `wasm32-unknown-unknown`, their pace, lifetime and heartbeat run on JavaScript's clock and timers, with nothing to turn on.
+
+### Changed
+
+- **axum's `tokio` feature is no longer turned on by this crate.** An application that uses axum with `default-features = false` and calls `axum::serve` has to name the feature itself.
+
+### Internal
+
+- **Shared release tasks.** `changelog`, `release` and a new `unreleased` (what is waiting to be released; exit 1 when nothing is) come from radiosilence/repo-tools at a pinned commit, in place of copies that had drifted.
+- **Shared tasks from repo-tools' main.** `changelog`, `unreleased`, `release`, `fmt`, `audit` and `setup:hooks` come from radiosilence/repo-tools as a whole directory, so new shared tasks arrive without a change here; a task of the same name here still wins.
+- **README pin moved by the shared release.** The `release:bump` hook that kept the README's dependency line in step is gone; the shared release does it.
+- **Dependencies are updated.** Every crate moves to its newest compatible release that is at least three days old.
+- **Pull requests skip the audit and builds.** Pull requests run formatting, lint and tests; the security audit and the packaging dry run run on `main`.
+- **Git hooks shared from repo-tools.** `hk.pkl` replaces `lefthook.yml` and amends the hooks every Rust repository uses, so a fix to them reaches this one without a pull request. Commits now set unstaged changes aside while formatting, and check staged workflows and scripts with actionlint and shellcheck. Run `mise run setup:hooks` to install them.
+
 ## 0.3.3
 
 ### Internal
