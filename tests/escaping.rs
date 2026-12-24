@@ -161,3 +161,16 @@ async fn every_answer_is_read_through_the_router() {
         assert_eq!(answer.starts_with("event:"), in_place, "{answer}");
     }
 }
+
+#[tokio::test]
+async fn a_body_that_always_has_more_is_cut_off() {
+    let router = Router::new().route(
+        "/",
+        axum::routing::get(|| async {
+            let more = futures_util::stream::repeat(Ok::<_, std::convert::Infallible>("more"));
+            Response::new(axum::body::Body::from_stream(more))
+        }),
+    );
+    let (_, text) = get(&router, "/", false, Duration::from_millis(20)).await;
+    assert!(text.starts_with("more"));
+}

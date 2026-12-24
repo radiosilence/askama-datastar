@@ -269,9 +269,14 @@ pub async fn send(router: &Router, request: Request<Body>, wait: Duration) -> (S
     let status = response.status();
     let mut body = response.into_body().into_data_stream();
     let mut text = Vec::new();
-    let mut ends = pin!(sleep_until(Instant::now() + wait));
+    let end = Instant::now() + wait;
+    let mut ends = pin!(sleep_until(end));
     while let Either::Left((Some(Ok(chunk)), _)) = select(body.next(), ends.as_mut()).await {
         text.extend_from_slice(&chunk);
+        // A body that always has more leaves the timer no turn.
+        if Instant::now() >= end {
+            break;
+        }
     }
     (status, String::from_utf8_lossy(&text).into_owned())
 }
