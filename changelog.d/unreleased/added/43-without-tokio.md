@@ -1,0 +1,1 @@
+- **Live streams run on Cloudflare Workers.** On `wasm32-unknown-unknown`, their pace, lifetime and heartbeat run on JavaScript's clock and timers, with nothing to turn on.

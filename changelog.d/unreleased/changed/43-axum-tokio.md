@@ -1,0 +1,1 @@
+- **axum's `tokio` feature is no longer turned on by this crate.** An application that uses axum with `default-features = false` and calls `axum::serve` has to name the feature itself.
