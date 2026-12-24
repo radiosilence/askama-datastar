@@ -5,12 +5,16 @@
 //! since what they carry is the page as one person sees it.
 
 use std::convert::Infallible;
+use std::future::Future as _;
+use std::task::{Poll, ready};
 use std::time::Duration;
 
 use axum::http::{HeaderValue, header};
-use axum::response::sse::{Event, KeepAlive, Sse};
+use axum::response::sse::{Event, Sse};
 use axum::response::{IntoResponse, Response};
-use futures_util::{Stream, StreamExt as _};
+use futures_util::{Stream, stream};
+
+use crate::clock::{Instant, sleep_until};
 
 /// `events` as one answer, which ends once the last is sent; none at all
 /// answers without changing the page.
@@ -34,7 +38,7 @@ pub fn events(events: impl IntoIterator<Item = Event>) -> Response {
     // Collected, since the body outlives the handler and the iterator may
     // borrow from it.
     let events: Vec<Event> = events.into_iter().collect();
-    unstored(Sse::new(futures_util::stream::iter(
+    unstored(Sse::new(stream::iter(
         events.into_iter().map(Ok::<_, Infallible>),
     )))
 }
@@ -62,13 +66,20 @@ where
     S: Stream + Send + 'static,
     S::Item: Into<Event>,
 {
-    unstored(
-        Sse::new(events.map(|event| Ok::<_, Infallible>(event.into()))).keep_alive(
-            KeepAlive::new()
-                .interval(HEARTBEAT)
-                .event(Event::default().event(HEARTBEAT_EVENT)),
-        ),
-    )
+    let mut events = Box::pin(events);
+    let mut quiet = Box::pin(sleep_until(Instant::now() + HEARTBEAT));
+    let events = stream::poll_fn(move |cx| {
+        let event = match events.as_mut().poll_next(cx) {
+            Poll::Ready(event) => event.map(Into::into),
+            Poll::Pending => {
+                ready!(quiet.as_mut().poll(cx));
+                Some(Event::default().event(HEARTBEAT_EVENT))
+            }
+        };
+        quiet.as_mut().reset(Instant::now() + HEARTBEAT);
+        Poll::Ready(event.map(Ok::<_, Infallible>))
+    });
+    unstored(Sse::new(events))
 }
 
 /// The response with `Cache-Control: no-store` in place of axum's `no-cache`,

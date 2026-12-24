@@ -1,6 +1,8 @@
 [tools]
 # rustfmt and clippy for `mise run check`; the minimal profile leaves them out.
-rust = { version = "1", components = "rustfmt,clippy" }
+# The target is Cloudflare Workers', and its tests (`mise run wasm`) run in Node.
+rust = { version = "1", components = "rustfmt,clippy", targets = "wasm32-unknown-unknown" }
+node = "24"
 # Installs the hooks in hk.pkl (`mise run setup:hooks`).
 hk = "2.18.0"
 # Checks Cargo.lock against RustSec advisories (`mise run audit`). A prebuilt binary,

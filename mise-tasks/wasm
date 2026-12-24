@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Live streams without tokio, as on Cloudflare Workers: tests/wasm.rs in Node"
+#
+# The runner has to be of the version of wasm-bindgen in Cargo.lock, so it is
+# read from there.
+set -euo pipefail
+version=$(sed -n '/^name = "wasm-bindgen"$/{n;s/version = "\(.*\)"/\1/p;}' Cargo.lock)
+export CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER=wasm-bindgen-test-runner WASM_BINDGEN_TEST_TIMEOUT=60
+exec mise exec "github:wasm-bindgen/wasm-bindgen@$version" -- \
+  cargo test --locked --target wasm32-unknown-unknown --test wasm
