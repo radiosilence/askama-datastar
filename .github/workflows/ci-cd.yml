@@ -159,6 +159,7 @@ jobs:
         with:
           toolchain: stable
           components: clippy
+          targets: wasm32-unknown-unknown
       - id: cache
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
@@ -174,6 +175,13 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
         run: cargo doc --locked --no-deps
+      # Without tokio, as on Cloudflare Workers.
+      - if: ${{ !cancelled() && steps.cache.outcome == 'success' }}
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install: false
+      - if: ${{ !cancelled() && steps.cache.outcome == 'success' }}
+        run: mise-tasks/wasm
 
   # What `cargo publish` uploads, built as crates.io will see it: a file left
   # out of `include`, the vendored script among them, or a dependency that only
@@ -284,7 +292,7 @@ jobs:
         with:
           install_args: actionlint shellcheck
       - run: actionlint -color
-      - run: shellcheck mise-tasks/datastar
+      - run: shellcheck mise-tasks/datastar mise-tasks/wasm
 
   # The one status the ruleset requires. Skipped jobs are domains the change
   # does not touch and pass; anything failed or cancelled fails it.

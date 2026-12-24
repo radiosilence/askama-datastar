@@ -44,6 +44,10 @@ shows.
   `tests/pages.rs`.
 - **A live stream ends.** `paced` yields nothing after `Pace::lifetime`, however the
   throttle falls or however ready its source is; tested in `tests/live.rs`.
+- **It runs without tokio.** Nothing outside `src/clock.rs` names a clock or a timer, so the
+  crate compiles and runs on `wasm32-unknown-unknown`, for Cloudflare Workers. A timer there
+  belongs to the request that set it, so none is shared between streams. `mise run wasm` runs
+  `tests/wasm.rs` in Node.
 - **One escaper, one origin check.** Every attribute value the crate writes is escaped by
   `attr::escape`, with askama's numeric references, and every URL it writes passes
   `attr::assert_on_origin`; tested in `src/attr.rs`.
@@ -75,6 +79,7 @@ A new Datastar release: `mise run datastar X.Y.Z` writes `assets/datastar.js` an
 
 ```sh
 mise run check   # fmt --check, clippy -D warnings, tests, docs, changelog, actionlint, shellcheck
+mise run wasm    # a live stream without tokio, in Node
 mise run fast    # Cargo.lock and format, in seconds; the pre-push hook
 mise run fmt
 ```
@@ -94,8 +99,9 @@ mise run fmt
 | `src/attr.rs` | The attribute escaper, the same-origin check and the signal-name check |
 | `src/navigation.rs` | `View`, `address`, `history`, `go`: a page kept on its address |
 | `src/pace.rs` | `Pace`, `paced`, `Last`: a live stream's pace and diff |
+| `src/clock.rs` | The clock and timers streams run on: tokio's, or JavaScript's on `wasm32-unknown-unknown` |
 | `src/escaping.rs` | `Guard`, `escaped`, `get`: the escaping guard for applications' tests |
 | `assets/datastar.js` | Datastar's `bundles/datastar.js` at `VERSION`; written by `mise run datastar` |
-| `tests/` | The public API end to end: the wire format (`patches.rs`), responses (`responses.rs`), requests (`requests.rs`), the script (`script.rs`), assets (`assets.rs`), fragments (`html.rs`), stream reopening (`reopen.rs`), the CSP and security headers (`security.rs`), a stream's pace (`live.rs`), the escaping guard (`escaping.rs`), the notes example end to end (`notes.rs`) |
+| `tests/` | The public API end to end: the wire format (`patches.rs`), responses (`responses.rs`), requests (`requests.rs`), the script (`script.rs`), assets (`assets.rs`), fragments (`html.rs`), stream reopening (`reopen.rs`), the CSP and security headers (`security.rs`), a stream's pace (`live.rs`), the escaping guard (`escaping.rs`), the notes example end to end (`notes.rs`), a stream without tokio (`wasm.rs`) |
 | `examples/notes.rs` | A routed application assembled from the glue, pages and a live stream in its own code; `tests/notes.rs` runs it, and the README quotes it |
 | `examples/counter.rs` | The README's quick start, whole; clippy builds it and `tests/readme.rs` fails when the README's copy differs |

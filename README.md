@@ -349,6 +349,14 @@ signal names and never follows navigation, since `reopen_on` that signal
 opens it afresh when the page moves. `Last::comparing(f)` compares what `f`
 keeps of the markup, for markup that names something afresh on every render.
 
+### Without tokio
+
+A stream's pace, lifetime and heartbeat run on tokio's timers, or on
+JavaScript's when the crate is built for `wasm32-unknown-unknown`, as a
+[Cloudflare Worker](https://developers.cloudflare.com/workers/languages/rust/)
+is. Nothing has to be turned on for it. axum has to be there without its `tokio`
+feature, which does not compile for that target.
+
 ## The escaping guard
 
 A fragment spliced into a template as text, rather than as `Html`, comes out

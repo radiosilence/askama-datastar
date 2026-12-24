@@ -4,13 +4,15 @@
 //! out and ends the stream after a lifetime; [`Last`] keeps a redraw that
 //! changes nothing from sending anything.
 
+use std::pin::pin;
 use std::time::Duration;
 
 use axum::response::sse::Event;
+use futures_util::future::{Either, select};
 use futures_util::{Stream, StreamExt as _};
-use tokio::time::{Instant, sleep_until};
 
 use crate::Html;
+use crate::clock::{Instant, sleep_until};
 
 /// How often a live stream redraws, and how long it runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -83,11 +85,13 @@ where
             if Instant::now() >= ends {
                 return None;
             }
-            tokio::select! {
-                biased;
-                () = sleep_until(ends) => None,
-                item = changes.next() => item.map(|item| (item, (changes, Some(Instant::now())))),
-            }
+            // The deadline is asked first, so a source that is always ready
+            // does not outlast it.
+            let item = match select(pin!(sleep_until(ends)), changes.next()).await {
+                Either::Left(_) => None,
+                Either::Right((item, _)) => item,
+            };
+            item.map(|item| (item, (changes, Some(Instant::now()))))
         },
     )
 }

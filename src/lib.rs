@@ -154,6 +154,7 @@
 
 mod asset;
 mod attr;
+mod clock;
 mod csp;
 pub mod escaping;
 pub mod headers;

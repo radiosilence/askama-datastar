@@ -13,8 +13,9 @@ include = ["src/", "assets/datastar.js", "README.md", "CHANGELOG.md", "LICENSE-M
 
 [dependencies]
 askama = { version = "0.16.1", default-features = false, features = ["std"] }
-# `tokio` is what axum's SSE keep-alive runs on.
-axum = { version = "0.8.9", default-features = false, features = ["tokio"] }
+# Without `tokio`, which brings sockets and so does not compile for Cloudflare
+# Workers.
+axum = { version = "0.8.9", default-features = false }
 # The event formatting: Datastar's own SDK, which runs Datastar's SDK test suite.
 datastar = { version = "0.4.2", default-features = false, features = ["axum"] }
 form_urlencoded = "1.2.2"
@@ -26,18 +27,30 @@ serde_json = { version = "1.0.154", default-features = false, features = ["std"]
 serde_html_form = { version = "0.4.1", default-features = false, features = ["de", "std"] }
 # An import map's CSP hash.
 sha2 = { version = "0.11.2", default-features = false }
-# A live stream's throttle and lifetime.
-tokio = { version = "1.54.1", default-features = false, features = ["macros", "time"] }
 # `SecurityHeaders` is a layer of its own, with types a router can name.
 tower-layer = "0.3.3"
 tower-service = "0.3.3"
 
+# A live stream's throttle, lifetime and heartbeat (`src/clock.rs`).
+[target.'cfg(not(all(target_family = "wasm", target_os = "unknown")))'.dependencies]
+tokio = { version = "1.54.1", default-features = false, features = ["time"] }
+
+[target.'cfg(all(target_family = "wasm", target_os = "unknown"))'.dependencies]
+gloo-timers = { version = "0.4.1", features = ["futures"] }
+send_wrapper = "0.6.0"
+web-time = "1.1.0"
+
 [dev-dependencies]
 askama = "0.16.1"
-axum = "0.8.9"
 serde = { version = "1.0.229", features = ["derive"] }
+
+[target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
+axum = "0.8.9"
 tokio = { version = "1.54.1", features = ["macros", "net", "rt", "rt-multi-thread", "time", "test-util"] }
 tower = { version = "0.5.3", features = ["util"] }
+
+[target.'cfg(target_family = "wasm")'.dev-dependencies]
+wasm-bindgen-test = "0.3.80"
 
 [lints.rust]
 missing_docs = "deny"

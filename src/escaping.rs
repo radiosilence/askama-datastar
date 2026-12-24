@@ -42,14 +42,17 @@ use std::collections::BTreeSet;
 use std::fmt;
 use std::io;
 use std::path::Path;
+use std::pin::pin;
 use std::time::Duration;
 
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use futures_util::StreamExt as _;
+use futures_util::future::{Either, select};
 use tower_service::Service as _;
 
+use crate::clock::{Instant, sleep_until};
 use crate::request::HEADER;
 
 /// Checks answers for text escaped other than once.
@@ -266,8 +269,8 @@ pub async fn send(router: &Router, request: Request<Body>, wait: Duration) -> (S
     let status = response.status();
     let mut body = response.into_body().into_data_stream();
     let mut text = Vec::new();
-    let ends = tokio::time::Instant::now() + wait;
-    while let Ok(Some(Ok(chunk))) = tokio::time::timeout_at(ends, body.next()).await {
+    let mut ends = pin!(sleep_until(Instant::now() + wait));
+    while let Either::Left((Some(Ok(chunk)), _)) = select(body.next(), ends.as_mut()).await {
         text.extend_from_slice(&chunk);
     }
     (status, String::from_utf8_lossy(&text).into_owned())
