@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.8
+
+### Internal
+
+- **One formatting check before a push.** The Claude Code hook that ran before a push is gone, because hk's pre-push hook checks the formatting whoever pushes.
+
 ## 0.3.7
 
 ### Internal
